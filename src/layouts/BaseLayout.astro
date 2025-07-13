@@ -1,0 +1,59 @@
+---
+import { themeConfig } from '@/config'
+import ThemeManager from '@/components/ui/ThemeManager.astro'
+import TransitionInit from '@/components/ui/TransitionInit.astro'
+import FaviconThemeSwitcher from '@/components/ui/FaviconThemeSwitcher.astro'
+import TransitionWrapper from '@/components/layout/TransitionWrapper.astro'
+import type { LayoutProps } from '@/types'
+
+type Props = LayoutProps
+
+const { type = 'page' } = Astro.props
+const language = themeConfig.site.language || 'en-US'
+const contentWidth = themeConfig.general.contentWidth
+const widthValue = Math.min(parseFloat(contentWidth), 50)
+const shouldUseCustomWidth = widthValue > 25
+const finalWidth = shouldUseCustomWidth ? `${widthValue}rem` : '25rem'
+---
+
+<html
+  lang={language}
+  class={themeConfig.general.fadeAnimation
+    ? 'view-transitions-enabled'
+    : 'view-transitions-disabled'}
+  {...themeConfig.general.fadeAnimation ? { 'transition:animate': 'initial' } : {}}
+>
+  <head>
+    <TransitionInit />
+    <slot name="head" />
+  </head>
+  <body
+    data-centered={themeConfig.general.centeredLayout}
+    class={!themeConfig.general.fadeAnimation ? 'no-fade' : ''}
+    style={`
+      max-width: ${finalWidth};
+      ${shouldUseCustomWidth ? `--content-width: ${widthValue}rem;` : ''}
+    `}
+  >
+    <ThemeManager />
+    <FaviconThemeSwitcher />
+
+    <TransitionWrapper type={type} class="layout-wrapper">
+      <slot />
+    </TransitionWrapper>
+  </body>
+</html>
+
+<style is:global>
+  .layout-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 7.5rem);
+  }
+
+  @media (max-width: 768px) {
+    .layout-wrapper {
+      min-height: calc(100vh - 5.5rem);
+    }
+  }
+</style>
